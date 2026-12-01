@@ -12,6 +12,9 @@ adb shell settings put global window_animation_scale 0
 adb shell settings put global transition_animation_scale 0
 adb shell settings put global animator_duration_scale 0
 adb install -r -g Obert.apk
+# The emulator's launcher sometimes shows an "isn't responding" dialog right after boot; let it settle.
+sleep 25
+adb shell am force-stop com.google.android.apps.nexuslauncher 2>/dev/null || true
 adb shell pm grant $PKG android.permission.POST_NOTIFICATIONS 2>/dev/null || true
 
 shot() {
@@ -19,6 +22,8 @@ shot() {
   adb shell am force-stop $PKG
   adb shell am start -W -n $PKG/.MainActivity "$@" > /dev/null
   sleep "$wait"
+  adb shell am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS > /dev/null 2>&1 || true
+  sleep 1
   adb exec-out screencap -p > "$OUT/$KIND-$name.png"
   echo "captured $KIND-$name"
 }
